@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy New Year 2026</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000510;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Starry Background */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            z-index: 0;
+        }
+
+        /* Rocket Styling */
+        #rocket {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+            transition: bottom 2.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        /* Content Container */
+        #content {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            opacity: 0;
+            width: 85%; /* Prevents text from hitting edges on mobile */
+            transition: opacity 1.5s ease-in;
+            z-index: 5;
+        }
+
+        h1 {
+            font-size: 2.5rem; /* Scaled down for mobile */
+            text-shadow: 0 0 15px #ff00ea, 0 0 30px #ff00ea;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        p {
+            font-style: italic;
+            font-size: 1.1rem; /* Scaled down for mobile */
+            color: #ffd700;
+            line-height: 1.5;
+        }
+
+        /* Media Queries for Larger Screens */
+        @media (min-width: 768px) {
+            h1 { font-size: 5rem; }
+            p { font-size: 1.8rem; }
+            #rocket { font-size: 60px; }
+        }
+
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+    <div id="rocket">🚀</div>
+
+    <div id="content">
+        <h1>Happy New Year<br>2026!</h1>
+        <p>"Happy New Year! I hope 2026 brings you as much happiness as you bring to everyone around you"</p>
+    </div>
+
+    <canvas id="fireworks"></canvas>
+
+    <script>
+        const rocket = document.getElementById('rocket');
+        const content = document.getElementById('content');
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas to full screen
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // 1. Animation Sequence
+        window.onload = () => {
+            setTimeout(() => {
+                // Rocket flies up
+                rocket.style.bottom = '50%';
+                
+                // 2. Explode at the middle
+                setTimeout(() => {
+                    rocket.style.display = 'none';
+                    content.style.opacity = '1';
+                    createFirework(canvas.width / 2, canvas.height / 2); // Initial "Pop"
+                    startFireworks();
+                }, 2500);
+            }, 800);
+        };
+
+        // Firework Physics
+        let particles = [];
+        function Particle(x, y, color) {
+            this.x = x;
+            this.y = y;
+            this.color = color;
+            this.velocity = {
+                x: (Math.random() - 0.5) * (window.innerWidth < 600 ? 6 : 10), // Slower on mobile
+                y: (Math.random() - 0.5) * (window.innerWidth < 600 ? 6 : 10)
+            };
+            this.alpha = 1;
+            this.friction = 0.96;
+        }
+
+        Particle.prototype.draw = function() {
+            ctx.save();
+            ctx.globalAlpha = this.alpha;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 1.5, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.shadowBlur = 5;
+            ctx.shadowColor = this.color;
+            ctx.fill();
+            ctx.restore();
+        };
+
+        Particle.prototype.update = function() {
+            this.velocity.x *= this.friction;
+            this.velocity.y *= this.friction;
+            this.x += this.velocity.x;
+            this.y += this.velocity.y;
+            this.alpha -= 0.012;
+        };
+
+        function createFirework(x, y) {
+            const colors = ['#ff0040', '#00ffcc', '#ffff00', '#ff00ff', '#ffffff', '#007bff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const count = window.innerWidth < 600 ? 30 : 60; // Fewer particles on mobile for performance
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            // Trail effect
+            ctx.fillStyle = 'rgba(0, 5, 16, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, i) => {
+                if (p.alpha > 0) {
+                    p.update();
+                    p.draw();
+                } else {
+                    particles.splice(i, 1);
+                }
+            });
+        }
+
+        function startFireworks() {
+            animate();
+            setInterval(() => {
+                createFirework(
+                    Math.random() * canvas.width, 
+                    Math.random() * canvas.height * 0.6 // Keep fireworks in top 60% of screen
+                );
+            }, 800);
+        }
+    </script>
+</body>
+</html>
